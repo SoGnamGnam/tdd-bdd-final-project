@@ -35,6 +35,8 @@ DATABASE_URI = os.getenv(
     "DATABASE_URI", "postgresql://postgres:postgres@localhost:5432/postgres"
 )
 
+logger = logging.getLogger(__name__)
+
 
 ######################################################################
 #  P R O D U C T   M O D E L   T E S T   C A S E S
@@ -104,3 +106,32 @@ class TestProductModel(unittest.TestCase):
     #
     # ADD YOUR TEST CASES HERE
     #
+    def test_read_a_product(self):
+        """Create, insert, read: should be the same"""
+        product = ProductFactory()
+        logger.debug("Product created: %s", product)
+        product.id = None
+        product.create()
+        self.assertIsNotNone(product.id)
+        product_fetched = Product.find(product.id)
+        self.assertEqual(product.id, product_fetched.id)
+        self.assertEqual(product.name, product_fetched.name)
+        self.assertEqual(product.available, product_fetched.available)
+        self.assertEqual(product.category, product_fetched.category)
+        self.assertEqual(product.description, product_fetched.description)
+        self.assertEqual(product.price, product_fetched.price)
+
+    def test_update_a_product(self):
+        """"""
+        product = ProductFactory()
+        logger.debug("Product created: %s", product)
+        product.id = None
+        product.create()
+        product_fetched = Product.find(product.id)
+        logger.debug("Product fetched: %s", product_fetched)
+        self.assertEqual(product.id, product_fetched.id)
+        self.assertEqual(product.name, product_fetched.name)
+        self.assertEqual(product.available, product_fetched.available)
+        self.assertEqual(product.category, product_fetched.category)
+        self.assertEqual(product.description, product_fetched.description)
+        self.assertEqual(product.price, product_fetched.price)
