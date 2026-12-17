@@ -122,16 +122,83 @@ class TestProductModel(unittest.TestCase):
         self.assertEqual(product.price, product_fetched.price)
 
     def test_update_a_product(self):
-        """"""
+        """It should Update a Product"""
         product = ProductFactory()
-        logger.debug("Product created: %s", product)
         product.id = None
         product.create()
-        product_fetched = Product.find(product.id)
-        logger.debug("Product fetched: %s", product_fetched)
-        self.assertEqual(product.id, product_fetched.id)
-        self.assertEqual(product.name, product_fetched.name)
-        self.assertEqual(product.available, product_fetched.available)
-        self.assertEqual(product.category, product_fetched.category)
-        self.assertEqual(product.description, product_fetched.description)
-        self.assertEqual(product.price, product_fetched.price)
+        self.assertIsNotNone(product.id)
+        # Change it and save it
+        product.description = "testing"
+        original_id = product.id
+        product.update()
+        self.assertEqual(product.id, original_id)
+        self.assertEqual(product.description, "testing")
+        # Fetch it back and make sure the id hasn't changed
+        # but the data did change
+        products = Product.all()
+        self.assertEqual(len(products), 1)
+        self.assertEqual(products[0].id, original_id)
+        self.assertEqual(products[0].description, "testing")
+
+    def test_delete_a_product(self):
+        """It should delete a product"""
+        product = ProductFactory()
+        product.id = None
+        product.create()
+        products = Product.all()
+        self.assertEqual(len(products), 1)
+        product.delete()
+        products = Product.all()
+        self.assertEqual(len(products), 0)
+
+    def test_list_all_products(self):
+        """It should list all products"""
+        products = Product.all()
+        self.assertEqual(len(products), 0)
+        for _ in range(5):
+            product = ProductFactory()
+            product.create()
+        products = Product.all()
+        self.assertEqual(len(products), 5)
+
+    def test_find_product_by_name(self):
+        """It should find it by name"""
+        products: list[Product] = []
+        for _ in range(5):
+            product = ProductFactory()
+            product.create()
+            products.append(product)
+        first_name = products[0].name
+        count = len([product for product in products if product.name == first_name])
+        products_with_name = Product.find_by_name(first_name)
+        self.assertEqual(count, products_with_name.count())
+        for product in products_with_name:
+            self.assertEqual(first_name, product.name)
+    
+    def test_find_product_by_availability(self):
+        """It should find it by availability"""
+        products: list[Product] = []
+        for _ in range(10):
+            product = ProductFactory()
+            product.create()
+            products.append(product)
+        availability = products[0].available
+        count = len([product for product in products if product.available == availability])
+        products_with_availability = Product.find_by_availability(availability)
+        self.assertEqual(count, products_with_availability.count())
+        for product in products_with_availability:
+            self.assertEqual(availability, product.available)
+
+    def test_find_product_by_category(self):
+        """It should find it by category"""
+        products: list[Product] = []
+        for _ in range(10):
+            product = ProductFactory()
+            product.create()
+            products.append(product)
+        category = products[0].category
+        count = len([product for product in products if product.category == category])
+        products_with_category = Product.find_by_category(category)
+        self.assertEqual(count, products_with_category.count())
+        for product in products_with_category:
+            self.assertEqual(category, product.category)
